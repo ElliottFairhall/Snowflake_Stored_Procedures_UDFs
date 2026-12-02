@@ -1,6 +1,6 @@
 # Snowflake Stored Procedures and UDFs - Architecture and design rationale
 
-*Last updated: 2026-11-07 · commit 2edefc322*
+*Last updated: 2026-12-02 · commit c2f7a6232*
 
 ## 1. Purpose and scope
 
@@ -18,17 +18,9 @@ material and the repository holds no record of a full run, so this document does
 
 ## 3. Architecture at a glance
 
-```mermaid
-graph LR
-    setup["00_setup_environment.sql - (Snowflake SQL, SYSADMIN)"] -->|seeds| src["SPROC_RAW.STAGING.CUSTOMERS - (table)"]
-    setup -->|seeds| mart["SPROC_ANALYTICS.MARTS.DIM_CUSTOMERS - (table)"]
-    setup -->|seeds| pub["PUBLIC.CUSTOMERS and PUBLIC.ORDERS - (tables)"]
-    setup -->|seeds| ab["STAGING and MARTS TABLE_A, TABLE_B - (tables)"]
-    sp["merge_customer_data - (Python 3.11 procedure)"] -->|merges src into| mart
-    udf["categorise_revenue - (Python scalar UDF)"] -->|classifies rows of| pub
-    udtf["split_tags - (Python UDTF)"] -->|expands rows of| pub
-    sqlp["refresh_all_marts - (Snowflake Scripting procedure)"] -->|overwrites MARTS from| ab
-```
+![Architecture at a glance diagram](diagrams/architecture-at-a-glance.png)
+
+Diagram source: [architecture-at-a-glance.drawio](diagrams/architecture-at-a-glance.drawio)
 
 Each object type is demonstrated against its own small table so that no lesson depends on another. Procedures write
 (`MERGE`, `INSERT OVERWRITE`); functions only compute values used inside a `SELECT`.
